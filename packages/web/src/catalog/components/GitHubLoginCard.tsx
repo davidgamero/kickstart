@@ -17,6 +17,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { useAPIConnector } from '../../contexts/APIConnectorContext';
+import { setDeviceCodeCallback } from '../../auth/github-token-provider';
+import { isGitHubOAuthConfigured } from '../../auth/github-device-flow';
 import type { GitHubConnector, GitHubUser } from '@kickstart/core';
 
 const GitHubLoginCardApi = {
@@ -133,7 +135,6 @@ export const GitHubLoginCard = createReactComponent(GitHubLoginCardApi, ({ props
 
   const handleSignIn = async () => {
     if (!connector) {
-      // Stub mode — simulate sign-in
       setUser(STUB_USER);
       setPhase('authenticated');
       setAuthTime(new Date());
@@ -144,14 +145,16 @@ export const GitHubLoginCard = createReactComponent(GitHubLoginCardApi, ({ props
     setError(undefined);
     setPhase('awaiting-code');
 
-    try {
-      // Show a simulated device code while the connector authenticates
-      setDeviceCode({
-        userCode: 'XXXX-XXXX',
-        verificationUri: 'https://github.com/login/device',
-      });
-      setPhase('polling');
+    setDeviceCodeCallback((state) => {
+      if (state) {
+        setDeviceCode({ userCode: state.userCode, verificationUri: state.verificationUri });
+        setPhase('polling');
+      } else {
+        setDeviceCode(null);
+      }
+    });
 
+    try {
       await connector.authenticate();
       const isAuth = connector.isAuthenticated();
 
@@ -169,6 +172,7 @@ export const GitHubLoginCard = createReactComponent(GitHubLoginCardApi, ({ props
       setError(err instanceof Error ? err.message : 'Sign-in failed');
     } finally {
       setDeviceCode(null);
+      setDeviceCodeCallback(() => {});
     }
   };
 
@@ -301,7 +305,12 @@ export const GitHubLoginCard = createReactComponent(GitHubLoginCardApi, ({ props
       </div>
       {!connector && (
         <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
-          Running in offline mode \u2014 sign-in will use stub data
+          Running in offline mode — sign-in will use stub data
+        </Caption1>
+      )}
+      {connector && !isGitHubOAuthConfigured() && (
+        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
+          Set VITE_GITHUB_CLIENT_ID to enable GitHub sign-in
         </Caption1>
       )}
     </Card>

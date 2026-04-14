@@ -13,7 +13,6 @@ import type { HttpRequest, HttpResponseInit, InvocationContext } from "@azure/fu
 import {
   Phase,
   getPhaseDefinition,
-  getPhaseOrder,
   processResponse,
   defaultRegistry,
   buildSystemPrompt,
@@ -21,9 +20,9 @@ import {
   defaultKitRegistry,
   InMemoryArtifactStore,
 } from "@kickstart/core";
-import type { PhaseItem, ToolContext } from "@kickstart/core";
+import type { ToolContext } from "@kickstart/core";
 import { getSession, createSession, addMessage } from "../lib/session-store.js";
-import { chatCompletion, chatCompletionWithTools, getChatDeploymentName } from "../lib/openai-client.js";
+import { chatCompletion, chatCompletionWithTools, resolveProvider } from "../lib/openai-client.js";
 import { checkContentSafety } from "../lib/content-safety.js";
 import { checkRateLimit, rateLimitResponse } from "../lib/rate-limiter.js";
 import { safeErrorResponse, safeStreamError } from "../lib/error-response.js";
@@ -33,6 +32,7 @@ import { sanitizeToolOutput } from "../lib/sanitize-tool-output.js";
 interface ConverseRequest {
   sessionId?: string;
   message: string;
+  configId?: string;
 }
 
 interface ConverseResponse {
@@ -70,6 +70,12 @@ app.http("converse", {
         return { status: 400, jsonBody: { error: safetyResult.error } };
       }
 
+      // Resolve LLM provider based on configId
+      const provider = resolveProvider(body.configId);
+      if (!provider) {
+        return { status: 503, jsonBody: { error: "No LLM configured. Provide a configId or set server environment variables." } };
+      }
+
       // Get or create session
       let session = body.sessionId
         ? getSession(body.sessionId)
@@ -101,27 +107,6 @@ app.http("converse", {
         content: idx === 0 && m.role === "system" ? freshSystemPrompt : m.content,
       }));
 
-      // Build A2UI phase indicator
-      const phases: PhaseItem[] = getPhaseOrder().map((phase) => ({
-        id: phase,
-        label: getPhaseDefinition(phase).label,
-        status:
-          engineState.phaseStatus[phase] === "active"
-            ? ("active" as const)
-            : engineState.phaseStatus[phase] === "complete"
-              ? ("complete" as const)
-              : ("pending" as const),
-      }));
-
-      const phaseA2ui = [
-        {
-          type: "ConversationPhase",
-          id: "phase-indicator",
-          phases,
-          currentPhase: engineState.currentPhase,
-        },
-      ];
-
       // Check if client wants SSE streaming
       const wantsStream = request.headers
         .get("accept")
@@ -133,7 +118,7 @@ app.http("converse", {
       };
 
       if (wantsStream) {
-        return handleStreaming(messages, state.sessionId, engineState, phaseA2ui, context, toolContext);
+        return handleStreaming(messages, state.sessionId, engineState, context, toolContext, provider);
       }
 
       // Non-streaming: call OpenAI with JSON object format + tool support
@@ -152,6 +137,8 @@ app.http("converse", {
           }
           return tool.execute(args, toolContext);
         },
+        5,
+        provider,
       );
 
       // Auto-continue: if the response was truncated, request continuation
@@ -165,6 +152,7 @@ app.http("converse", {
           continueMessages,
           { responseFormat: { type: "json_object" } },
           { continuationPrompt: "Your previous response was cut off mid-JSON. Continue the JSON output exactly where you left off — do not repeat any content." },
+          provider,
         );
         finalContent = result.content + continued.content;
       }
@@ -178,8 +166,8 @@ app.http("converse", {
         sessionId: state.sessionId,
         phase: engineState.currentPhase,
         message: processed.message,
-        model: getChatDeploymentName(),
-        a2ui: [...phaseA2ui, ...processed.a2uiMessages],
+        model: provider.getModelName(),
+        a2ui: processed.a2uiV09Messages,
       };
 
       return { status: 200, jsonBody: responseBody };
@@ -194,9 +182,9 @@ function handleStreaming(
   messages: import("../lib/openai-client.js").ChatMessage[],
   sessionId: string,
   engineState: { currentPhase: string },
-  phaseA2ui: object[],
   context: InvocationContext,
   toolContext: ToolContext,
+  provider: import("../lib/openai-client.js").LLMProvider,
 ): HttpResponseInit {
   const encoder = new TextEncoder();
 
@@ -213,7 +201,7 @@ function handleStreaming(
           const probe = await chatCompletion(workingMessages, {
             responseFormat: { type: "json_object" },
             tools: toolDefs,
-          });
+          }, provider);
 
           if (probe.finishReason !== "tool_calls" || !probe.toolCalls?.length) {
             // Auto-continue: if truncated, keep requesting until complete
@@ -224,6 +212,7 @@ function handleStreaming(
                 contMessages,
                 { responseFormat: { type: "json_object" } },
                 { continuationPrompt: "Your previous response was cut off mid-JSON. Continue the JSON output exactly where you left off — do not repeat any content." },
+                provider,
               );
               fullContent = probe.content + contResult.content;
             }
@@ -232,7 +221,7 @@ function handleStreaming(
             const chunks = fullContent.match(/.{1,50}/g) ?? [fullContent];
             for (const chunk of chunks) {
               controller.enqueue(
-                encoder.encode(`event: chunk\ndata: ${JSON.stringify({ content: chunk })}\n\n`),
+                encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`),
               );
             }
 
@@ -241,25 +230,26 @@ function handleStreaming(
 
             controller.enqueue(
               encoder.encode(
-                `event: message\ndata: ${JSON.stringify({ content: processed.message })}\n\n`,
+                `data: ${JSON.stringify({ content: processed.message })}\n\n`,
               ),
             );
 
-            const allA2ui = [...phaseA2ui, ...processed.a2uiMessages];
-            for (const msg of allA2ui) {
+            if (processed.a2uiV09Messages.length > 0) {
               controller.enqueue(
-                encoder.encode(`event: a2ui\ndata: ${JSON.stringify(msg)}\n\n`),
+                encoder.encode(
+                  `data: ${JSON.stringify({ a2ui: processed.a2uiV09Messages })}\n\n`,
+                ),
               );
             }
 
             const phaseDef = getPhaseDefinition(engineState.currentPhase as import("@kickstart/core").Phase);
             controller.enqueue(
               encoder.encode(
-                `event: done\ndata: ${JSON.stringify({
+                `data: ${JSON.stringify({
                   sessionId,
                   phase: engineState.currentPhase,
                   phaseLabel: phaseDef.label,
-                  model: getChatDeploymentName(),
+                  model: provider.getModelName(),
                 })}\n\n`,
               ),
             );
@@ -320,7 +310,7 @@ function handleStreaming(
       } catch (err) {
         const safeMsg = safeStreamError(err, context, "Stream error");
         controller.enqueue(
-          encoder.encode(`event: error\ndata: ${JSON.stringify({ error: safeMsg })}\n\n`),
+          encoder.encode(`data: ${JSON.stringify({ error: safeMsg })}\n\n`),
         );
         controller.close();
       }

@@ -14,6 +14,7 @@ import type {
   HttpResponseInit,
   InvocationContext,
 } from "@azure/functions";
+import { safeErrorResponse } from "../lib/error-response.js";
 
 interface WidgetIdea {
   title: string;
@@ -328,9 +329,7 @@ app.http("widget-inspirations", {
         jsonBody: ideas,
       };
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      context.log(`Widget inspirations error: ${message}`);
-      return { status: 500, jsonBody: { error: message } };
+      return safeErrorResponse(err, context, "Widget inspirations error");
     }
   },
 });

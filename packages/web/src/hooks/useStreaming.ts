@@ -18,7 +18,8 @@ export function useStreaming() {
   const send = useCallback(async (
     message: string,
     sessionId: string | undefined,
-    callbacks: StreamCallbacks
+    callbacks: StreamCallbacks,
+    configId?: string | null,
   ) => {
     setIsStreaming(true);
     setStreamText('');
@@ -37,7 +38,7 @@ export function useStreaming() {
           'Content-Type': 'application/json',
           'Accept': 'text/event-stream',
         },
-        body: JSON.stringify({ sessionId, message, stream: true }),
+        body: JSON.stringify({ sessionId, message, stream: true, ...(configId ? { configId } : {}) }),
         signal: controller.signal,
       });
 

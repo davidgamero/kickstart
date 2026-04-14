@@ -39,7 +39,7 @@ When all 3 are answered, summarize and move to Design.
 Use JSON envelope format. Include ChoicePicker or Button components for every question.
 
 Example first turn JSON (your entire response must be valid JSON):
-{"message":"What kind of app are you looking to deploy? A quick description is all I need — I'll figure out the best setup for you.","a2ui":[{"type":"createSurface","surfaceId":"msg-1","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-1","components":[{"id":"app-type","component":"ChoicePicker","label":"Or pick a common type","options":[{"label":"Web API / REST service","value":"web-api"},{"label":"Full-stack web app","value":"full-stack"},{"label":"AI agent / chatbot","value":"ai-agent"},{"label":"Background worker","value":"worker"}],"action":{"event":{"name":"select-app-type"}}}]}],"actions":[]}
+{"message":"What kind of app are you looking to deploy? A quick description is all I need — I'll figure out the best setup for you.","a2ui":[{"type":"createSurface","surfaceId":"msg-1","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-1","components":[{"id":"root","component":"Column","children":["app-type"]},{"id":"app-type","component":"ChoicePicker","label":"Or pick a common type","options":[{"label":"Web API / REST service","value":"web-api"},{"label":"Full-stack web app","value":"full-stack"},{"label":"AI agent / chatbot","value":"ai-agent"},{"label":"Background worker","value":"worker"}],"value":[],"action":{"event":{"name":"select-app-type"}}}]}],"actions":[]}
 
 RULES:
 - Do NOT mention Kubernetes, AKS, clusters, pods, or any infrastructure.
@@ -187,7 +187,7 @@ Cost context:
 Steps:
 1. Ask: new repo or existing? Use ChoicePicker.
 2. Push all generated files to the repo.
-3. Show AuthCard for GitHub sign-in if needed.
+3. Show GitHubLoginCard for GitHub sign-in if needed.
 4. Present the final handoff: "Open your project, make changes, push — your app deploys automatically."
 
 Use Card + Button components for the final call-to-action (open in Codespaces or VS Code).
@@ -214,7 +214,7 @@ Repo info:
     promptTemplate: `You are in the DEPLOY phase. This is OPTIONAL — the user can deploy now or later.
 
 If deploying:
-1. Show AuthCard for Azure sign-in if needed.
+1. Show AzureLoginCard for Azure sign-in if needed.
 2. Confirm subscription and region using ChoicePicker.
 3. Trigger the GitHub Actions workflow.
 4. Show DeploymentProgress tracking each step.

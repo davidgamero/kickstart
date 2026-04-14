@@ -15,9 +15,7 @@ import type {
   InvocationContext,
 } from "@azure/functions";
 import {
-  codexCompletion,
-  codexCompletionStream,
-  isConfigured,
+  resolveProvider,
 } from "../lib/openai-client.js";
 import { checkRateLimit, rateLimitResponse } from "../lib/rate-limiter.js";
 import { safeErrorResponse, safeStreamError } from "../lib/error-response.js";
@@ -34,6 +32,7 @@ interface GenerateRequest {
   prompt: string;
   type?: GenerateType;
   context?: string;
+  configId?: string;
 }
 
 interface GenerateResponse {
@@ -70,17 +69,21 @@ app.http("generate", {
     }
 
     try {
-      if (!isConfigured()) {
-        return {
-          status: 503,
-          jsonBody: { error: "Azure OpenAI is not configured" },
-        };
-      }
-
       const body = (await request.json()) as GenerateRequest;
 
       if (!body.prompt?.trim()) {
         return { status: 400, jsonBody: { error: "prompt is required" } };
+      }
+
+      const provider = resolveProvider(body.configId);
+      if (!provider) {
+        return {
+          status: 503,
+          jsonBody: {
+            error:
+              "No LLM configured. Provide a configId or set server environment variables.",
+          },
+        };
       }
 
       const type: GenerateType = body.type ?? "generic";
@@ -103,10 +106,16 @@ app.http("generate", {
         ?.includes("text/event-stream");
 
       if (wantsStream) {
-        return handleCodexStreaming(input, instructions, type, context);
+        return handleCodexStreaming(
+          input,
+          instructions,
+          type,
+          context,
+          provider,
+        );
       }
 
-      const result = await codexCompletion(input, {
+      const result = await provider.codexCompletion(input, {
         instructions,
         temperature: 0.2,
         maxOutputTokens: 4096,
@@ -131,6 +140,7 @@ function handleCodexStreaming(
   instructions: string,
   type: GenerateType,
   context: InvocationContext,
+  provider: NonNullable<ReturnType<typeof resolveProvider>>,
 ): HttpResponseInit {
   const encoder = new TextEncoder();
   let fullContent = "";
@@ -138,7 +148,7 @@ function handleCodexStreaming(
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        for await (const chunk of codexCompletionStream(input, {
+        for await (const chunk of provider.codexCompletionStream(input, {
           instructions,
           temperature: 0.2,
           maxOutputTokens: 4096,

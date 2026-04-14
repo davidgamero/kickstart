@@ -17,6 +17,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { useAPIConnector } from '../../contexts/APIConnectorContext';
+import { isMsalConfigured } from '../../auth/msal-config';
 import type { AzureARMConnector, AzureSubscription } from '@kickstart/core';
 
 const AzureLoginCardApi = {
@@ -226,6 +227,11 @@ export const AzureLoginCard = createReactComponent(AzureLoginCardApi, ({ props }
       {!connector && (
         <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
           Running in offline mode — sign-in will use stub data
+        </Caption1>
+      )}
+      {connector && !isMsalConfigured() && (
+        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
+          Set VITE_AZURE_CLIENT_ID to enable Azure sign-in
         </Caption1>
       )}
     </Card>

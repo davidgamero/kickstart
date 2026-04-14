@@ -25,7 +25,8 @@ import {
 import type { Phase, PhaseItem } from "@kickstart/core";
 import type { A2UIMessage } from "@kickstart/core";
 import { getSession, addMessage } from "../lib/session-store.js";
-import { chatCompletion, getChatDeploymentName } from "../lib/openai-client.js";
+import { chatCompletion, resolveProvider } from "../lib/openai-client.js";
+import type { LLMProvider } from "../lib/openai-client.js";
 import { checkRateLimit, rateLimitResponse } from "../lib/rate-limiter.js";
 import { safeErrorResponse } from "../lib/error-response.js";
 
@@ -49,6 +50,8 @@ interface ActionRequest {
     phase?: string;
     [key: string]: unknown;
   };
+  /** Optional per-user LLM config ID. */
+  configId?: string;
 }
 
 interface ActionResponse {
@@ -118,6 +121,7 @@ async function callLLM(
   userMessage: string,
   engineState: { currentPhase: string },
   context: InvocationContext,
+  provider: LLMProvider,
 ): Promise<{ message: string; a2uiMessages: A2UIMessage[]; phase: string; model: string }> {
   addMessage(sessionId, "user", userMessage);
 
@@ -153,7 +157,7 @@ async function callLLM(
 
   const result = await chatCompletion(messages, {
     responseFormat: { type: "json_object" },
-  });
+  }, provider);
 
   const processed = processResponse(result.content);
   addMessage(sessionId, "assistant", processed.message);
@@ -164,7 +168,7 @@ async function callLLM(
     message: processed.message,
     a2uiMessages: [...phaseA2ui, ...processed.a2uiMessages],
     phase: engineState.currentPhase,
-    model: getChatDeploymentName(),
+    model: provider.getModelName(),
   };
 }
 
@@ -202,11 +206,20 @@ app.http("action", {
         return { status: 400, jsonBody: { error: "sessionId is required" } };
       }
 
-      if (!body.action?.name?.trim()) {
-        return { status: 400, jsonBody: { error: "action.name is required" } };
-      }
+       if (!body.action?.name?.trim()) {
+         return { status: 400, jsonBody: { error: "action.name is required" } };
+       }
 
-      // --- Resolve session ---
+       // --- Resolve provider (with 503 fallback) ---
+       const provider = resolveProvider(body.configId);
+       if (!provider) {
+         return {
+           status: 503,
+           jsonBody: { error: "No LLM configured. Provide a configId or set server environment variables." },
+         };
+       }
+
+       // --- Resolve session ---
       const session = getSession(body.sessionId);
       if (!session) {
         return {
@@ -246,6 +259,7 @@ app.http("action", {
           navMessage,
           engineState,
           context,
+          provider,
         );
 
         const response: ActionResponse = {
@@ -265,6 +279,7 @@ app.http("action", {
         userMessage,
         engineState,
         context,
+        provider,
       );
 
       const response: ActionResponse = {

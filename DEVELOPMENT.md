@@ -4,68 +4,129 @@ Local development setup for the Kickstart monorepo.
 
 ## Prerequisites
 
-- **Node.js 20+** — [Download](https://nodejs.org/)
-- **Azure Static Web Apps CLI** — install globally:
-  ```bash
-  npm install -g @azure/static-web-apps-cli
-  ```
-- **Azure Functions Core Tools v4** — required for the API:
-  ```bash
-  npm install -g azure-functions-core-tools@4 --unsafe-perm true
-  ```
+- **Node.js 22+** (20 works too) — [Download](https://nodejs.org/)
+- **npm 10+** — comes with Node.js
+
+That's it. No global tools needed.
 
 ## Quick Start
 
-### Dev Container (easiest)
+### Dev mode (recommended)
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:4280](http://localhost:4280). Vite HMR for frontend changes, Express API on the same port. The app runs in **demo mode** by default — no credentials needed.
+
+### Production build
+
+```bash
+npm install
+npm run build:standalone
+npm run server:start
+```
+
+Open [http://localhost:4280](http://localhost:4280). The app runs in **demo mode** by default — no credentials needed. The conversation engine, Azure resources, and GitHub repos all return stub data.
+
+### Docker
+
+```bash
+docker build -t kickstart .
+docker run -p 4280:4280 kickstart
+```
+
+Image is ~284 MB (node:22-alpine + Express + frontend assets).
+
+### Dev Container
 
 Open the repo in a **GitHub Codespace** or **VS Code Dev Container**:
 
 1. **Codespace:** Click **Code → Codespaces → New codespace** on the GitHub repo page
 2. **VS Code:** Open the repo folder, then **Ctrl+Shift+P → Dev Containers: Reopen in Container**
 
-The container installs dependencies, builds packages, and starts the dev server automatically. The app opens at **http://localhost:4280**.
+The container installs dependencies, builds packages, and starts the dev server automatically.
 
-Ports forwarded:
-- **4280** — SWA CLI (full app: frontend + API)
-- **5173** — Vite dev server (HMR, frontend only)
+## Configure Azure OpenAI (LLM)
 
-### Manual Setup
+Set these environment variables before starting the server to enable the AI conversation engine:
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Build all packages
-npm run build
-
-# 3. Configure API credentials (see below)
-
-# 4. Start full-stack dev server
-npm run dev
+export AZURE_OPENAI_ENDPOINT=https://<resource>.openai.azure.com
+export AZURE_OPENAI_API_KEY=<key>
+export AZURE_OPENAI_DEPLOYMENT=gpt-4o
+npm run server:start
 ```
 
-This starts **Vite** (port 5173) and **SWA CLI** (port 4280) in parallel using `concurrently`. The SWA CLI proxies to Vite for the frontend and serves Azure Functions for the API.
+With Docker:
 
-## Configure Azure OpenAI Credentials
-
-The API needs Azure OpenAI credentials to power the conversation engine. Edit `packages/web/api/local.settings.json`:
-
-```json
-{
-  "IsEncrypted": false,
-  "Values": {
-    "FUNCTIONS_WORKER_RUNTIME": "node",
-    "AzureWebJobsStorage": "",
-    "AZURE_OPENAI_ENDPOINT": "https://<your-resource>.openai.azure.com",
-    "AZURE_OPENAI_API_KEY": "<your-api-key>",
-    "AZURE_OPENAI_DEPLOYMENT": "gpt-4o",
-    "AZURE_CLIENT_ID": "e71a23c6-aeb4-459a-88fc-07ff96fc9b92",
-    "AZURE_CLIENT_SECRET": "<your-client-secret>"
-  }
-}
+```bash
+docker run -p 4280:4280 \
+  -e AZURE_OPENAI_ENDPOINT=https://<resource>.openai.azure.com \
+  -e AZURE_OPENAI_API_KEY=<key> \
+  -e AZURE_OPENAI_DEPLOYMENT=gpt-4o \
+  kickstart
 ```
 
-> **Note:** `local.settings.json` is gitignored — it will never be committed. Each developer needs their own copy.
+Users can also provide their own LLM credentials at runtime via the **gear icon** in the top bar, which supports Azure OpenAI, Azure AI Foundry, and Azure AI Foundry Serverless endpoints.
+
+## Configure Azure ARM Auth (optional)
+
+Enables real Azure resource browsing (subscriptions, resource groups, AKS clusters). Requires an Azure AD App Registration.
+
+### 1. Create an App Registration
+
+1. Go to [Azure Portal → App registrations → New registration](https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade)
+2. Name: `Kickstart Local` (or anything)
+3. Supported account types: pick your preference
+4. **Redirect URI**: type **SPA**, value `http://localhost:4280/redirect.html`
+5. Click **Register**
+6. Copy the **Application (client) ID** — this is your `VITE_AZURE_CLIENT_ID`
+7. Copy the **Directory (tenant) ID** — this is your `VITE_AZURE_TENANT_ID` (optional, omit for multi-tenant)
+
+### 2. Add API permissions
+
+1. Go to **API permissions → Add a permission**
+2. Select **Azure Service Management**
+3. Check **user_impersonation** (Delegated)
+4. Click **Add permissions**
+5. If you see "Admin consent required" and you're not a tenant admin, ask your admin to grant consent — or use a personal Azure account where you're the admin
+
+### 3. Build with the client ID
+
+```bash
+export VITE_AZURE_CLIENT_ID=<your-client-id>
+export VITE_AZURE_TENANT_ID=<your-tenant-id>  # optional
+npm run build:standalone
+npm run server:start
+```
+
+Now the **Azure login card** in the app will use real MSAL popup auth instead of stub data.
+
+## Configure GitHub Auth (optional)
+
+Enables real GitHub repo browsing and pull request creation via the GitHub Device Code flow.
+
+### 1. Create a GitHub OAuth App
+
+1. Go to [GitHub → Settings → Developer settings → OAuth Apps → New OAuth App](https://github.com/settings/applications/new)
+2. Application name: `Kickstart Local`
+3. Homepage URL: `http://localhost:4280`
+4. Authorization callback URL: `http://localhost:4280` (not actually used for device flow)
+5. Click **Register application**
+6. Copy the **Client ID** — this is your `VITE_GITHUB_CLIENT_ID`
+7. Under the app settings, check **Enable Device Flow**
+
+### 2. Build with the client ID
+
+```bash
+export VITE_GITHUB_CLIENT_ID=<your-client-id>
+npm run build:standalone
+npm run server:start
+```
+
+Now the **GitHub login card** will show a real device code and poll for authorization.
 
 ## Running Just the Frontend
 
@@ -75,19 +136,7 @@ If you're working on React components and don't need the API:
 npm run dev:vite
 ```
 
-This starts the Vite dev server at **http://localhost:5173** with hot module replacement (HMR). The app will detect the API is unavailable and fall back to demo mode automatically (yellow "Demo" badge in the chat header).
-
-## Running Full Stack (Frontend + API)
-
-```bash
-npm run dev
-```
-
-This runs both services in parallel:
-1. **Vite** dev server on port 5173 (React app with HMR)
-2. **SWA CLI** on port 4280 (proxies to Vite, serves Azure Functions API)
-
-The SWA CLI proxies `/api/*` requests to the Azure Functions host, just like the production Azure Static Web Apps environment.
+This starts the Vite dev server at **http://localhost:5173** with hot module replacement (HMR). The app detects the API is unavailable and falls back to demo mode automatically.
 
 ## Running Tests
 
@@ -100,42 +149,45 @@ npm test
 ### End-to-end tests (Playwright)
 
 ```bash
-# Run headless
-npm run test:e2e
-
-# Run with UI
-npm run test:e2e:ui
-```
-
-E2E tests use their own dev server on port 4281 — they don't conflict with the SWA CLI dev server on port 4280.
-
-## Project Structure
-
-```
-packages/
-├── core/           # TypeScript conversation engine
-├── web/            # React 19 + Vite 6 frontend
-│   ├── api/        # Azure Functions API (TypeScript)
-│   ├── src/        # React app
-│   │   ├── components/   # Chat, FileEditor, Landing
-│   │   ├── hooks/        # useA2UI, useChat
-│   │   ├── services/     # API client, demo scenarios, virtual-fs
-│   │   ├── catalog/      # Custom A2UI components
-│   │   └── vendor/       # Vendored A2UI v0.9
-│   ├── css/        # Stylesheets (Fluent 2, A2UI overrides)
-│   └── public/     # Static assets (copied to dist/)
-└── mcp-server/     # MCP server for IDE integration
+npm run test:e2e        # headless
+npm run test:e2e:ui     # with UI
 ```
 
 ## npm Scripts Reference
 
 | Script | Description |
 |--------|-------------|
-| `npm run dev` | Full-stack dev server (Vite + SWA CLI in parallel) |
+| `npm run dev` | Full-stack dev server (Vite HMR + Express API on :4280) |
 | `npm run dev:vite` | Vite dev server only (HMR, port 5173) |
-| `npm run build` | Build all packages |
+| `npm run build:standalone` | Build core → frontend → standalone server |
+| `npm run server:start` | Start standalone Express server (port 4280) |
+| `npm run server:build` | Build just the server bundle |
+| `npm run build` | Build all packages (workspaces) |
 | `npm run api:build` | Build core + API only |
 | `npm test` | Unit/integration tests (vitest) |
 | `npm run test:e2e` | Playwright E2E tests |
-| `npm run test:e2e:ui` | Playwright E2E tests with UI |
 | `npm run lint` | ESLint across all TypeScript packages |
+
+## Project Structure
+
+```
+packages/
+├── core/              # TypeScript conversation engine + connectors
+├── web/               # React 19 + Vite 6 frontend
+│   ├── api/           # API handlers (12 HTTP endpoints)
+│   ├── server/        # Standalone Express server
+│   │   ├── adapter.ts     # Express ↔ Azure Functions shim
+│   │   ├── index.ts       # Server entry point
+│   │   └── esbuild.config.mjs
+│   ├── src/
+│   │   ├── auth/          # MSAL + GitHub auth providers
+│   │   ├── catalog/       # Custom A2UI components
+│   │   ├── components/    # Chat, FileEditor, Landing, Topbar
+│   │   ├── contexts/      # React contexts (API, LLM, Theme, etc.)
+│   │   ├── hooks/         # useA2UI, useChat, useStreaming
+│   │   ├── services/      # API client, demo scenarios, virtual-fs
+│   │   └── vendor/        # Vendored A2UI v0.9
+│   ├── css/           # Stylesheets (Fluent 2, A2UI overrides)
+│   └── public/        # Static assets (copied to dist/)
+└── mcp-server/        # MCP server for IDE integration
+```

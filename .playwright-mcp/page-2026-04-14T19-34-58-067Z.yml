@@ -1,0 +1,460 @@
+- generic [ref=e5]:
+  - banner [ref=e6]:
+    - link "Kickstart — home" [ref=e7] [cursor=pointer]:
+      - /url: "#/"
+      - generic [ref=e8]: Kickstart your app ideas on Azure
+    - generic [ref=e9]:
+      - button "LLM Settings" [ref=e10] [cursor=pointer]:
+        - img [ref=e11]
+      - button "System mode — click for light" [ref=e13] [cursor=pointer]:
+        - img [ref=e14]
+      - button "Sign in" [ref=e16] [cursor=pointer]:
+        - generic [ref=e17]: "?"
+        - generic [ref=e18]: Sign in
+  - main [ref=e20]:
+    - generic [ref=e22]:
+      - complementary "Playground navigation" [ref=e23]:
+        - generic [ref=e25]: A2UI Playground
+        - navigation [ref=e26]:
+          - tablist [ref=e27]:
+            - tab "Create" [ref=e29] [cursor=pointer]:
+              - img [ref=e31]
+              - generic [ref=e33]: Create
+            - tab "Ideas" [selected] [ref=e34] [cursor=pointer]:
+              - img [ref=e36]
+              - generic [ref=e38]: Ideas
+            - tab "Components" [ref=e39] [cursor=pointer]:
+              - img [ref=e41]
+              - generic [ref=e43]: Components
+            - tab "Icons" [ref=e44] [cursor=pointer]:
+              - img [ref=e46]
+              - generic [ref=e48]: Icons
+            - tab "Widgets" [ref=e49] [cursor=pointer]:
+              - img [ref=e51]
+              - generic [ref=e53]: Widgets
+        - generic [ref=e56]: v0.1.0 · dev
+      - generic [ref=e57]:
+        - generic [ref=e58]:
+          - generic [ref=e59]:
+            - generic [ref=e60]: Ideas
+            - generic [ref=e61]: "21"
+          - generic [ref=e63]:
+            - img [ref=e65]
+            - searchbox "Filter scenarios..." [ref=e67]
+            - generic:
+              - button "clear":
+                - img [ref=e68] [cursor=pointer]
+          - generic [ref=e71]: Browse pre-built demo scenarios
+        - tabpanel "Ideas" [ref=e72]:
+          - generic [ref=e73]:
+            - button "Welcome" [ref=e74] [cursor=pointer]:
+              - generic [ref=e75]: Welcome
+              - generic [ref=e76]: Radio group track selector
+              - generic [ref=e80]:
+                - generic [ref=e81]: Choose your path
+                - radiogroup "Options" [ref=e82]:
+                  - radio "Web App or API" [ref=e83]:
+                    - generic [ref=e84]:
+                      - generic [ref=e86]: Web App or API
+                      - generic [ref=e88]: Ship a web frontend, REST API, or microservice with CI/CD and a production URL.
+                      - generic [ref=e90]: Recommended
+                  - radio "AI Agent" [ref=e91]:
+                    - generic [ref=e92]:
+                      - generic [ref=e94]: AI Agent
+                      - generic [ref=e96]: Deploy an AI agent that calls tools, retrieves knowledge, and reasons over data.
+                  - radio "Data Pipeline" [ref=e97]:
+                    - generic [ref=e98]:
+                      - generic [ref=e100]: Data Pipeline
+                      - generic [ref=e102]: Process streaming or batch data with auto-scaling workers and managed storage.
+            - button "Architecture" [ref=e103] [cursor=pointer]:
+              - generic [ref=e104]: Architecture
+              - generic [ref=e105]: Card with architecture rows
+              - group [ref=e110]:
+                - generic [ref=e111]:
+                  - generic [ref=e112]: Your Architecture
+                  - separator [ref=e113]
+                  - generic [ref=e114]:
+                    - strong [ref=e116]: Frontend
+                    - generic [ref=e117]: React 19 + TypeScript + Vite
+                  - generic [ref=e118]:
+                    - strong [ref=e120]: Backend
+                    - generic [ref=e121]: Node.js + Express + TypeScript
+                  - generic [ref=e122]:
+                    - strong [ref=e124]: Database
+                    - generic [ref=e125]: Azure Cosmos DB (NoSQL)
+                  - generic [ref=e126]:
+                    - strong [ref=e128]: Hosting
+                    - generic [ref=e129]: AKS Automatic (zero-config Kubernetes)
+                  - separator [ref=e130]
+                  - generic [ref=e131]:
+                    - button "Looks good, let's build it" [ref=e132]:
+                      - generic [ref=e133]: Looks good, let's build it
+                    - button "I want to change something" [ref=e134]:
+                      - generic [ref=e135]: I want to change something
+            - button "Design Detail" [ref=e136] [cursor=pointer]:
+              - generic [ref=e137]: Design Detail
+              - generic [ref=e138]: Tabbed service breakdown
+              - generic [ref=e142]:
+                - generic:
+                  - tablist
+            - button "Configure Form" [ref=e143] [cursor=pointer]:
+              - generic [ref=e144]: Configure Form
+              - generic [ref=e145]: FormGroup + ProgressSteps
+              - generic [ref=e149]:
+                - list "Progress steps" [ref=e150]:
+                  - listitem [ref=e151]:
+                    - 'img "Step 1: In progress" [ref=e152]': ●
+                    - generic [ref=e153]: App Info
+                  - listitem [ref=e154]:
+                    - 'img "Step 2: Pending" [ref=e155]': "2"
+                    - generic [ref=e156]: Infrastructure
+                  - listitem [ref=e157]:
+                    - 'img "Step 3: Pending" [ref=e158]': "3"
+                    - generic [ref=e159]: CI/CD
+                  - listitem [ref=e160]:
+                    - 'img "Step 4: Pending" [ref=e161]': "4"
+                    - generic [ref=e162]: Deploy
+                - group [ref=e163]:
+                  - generic [ref=e164]:
+                    - generic [ref=e166]: Application Details
+                    - generic [ref=e168]: Step 1
+                  - generic [ref=e170]:
+                    - generic [ref=e172]:
+                      - generic [ref=e173]: App Name
+                      - textbox "App Name" [ref=e175]: my-web-app
+                    - generic [ref=e176]:
+                      - generic [ref=e177]: Region
+                      - generic [ref=e178]:
+                        - generic [ref=e179]:
+                          - checkbox "East US" [ref=e180]
+                          - generic [ref=e181]: East US
+                        - generic [ref=e182]:
+                          - checkbox "West US 3" [ref=e183]
+                          - generic [ref=e184]: West US 3
+                        - generic [ref=e185]:
+                          - checkbox "West Europe" [ref=e186]
+                          - generic [ref=e187]: West Europe
+                - group [ref=e188]:
+                  - generic [ref=e189]:
+                    - generic [ref=e191]: Runtime
+                    - generic [ref=e193]: Step 2
+                  - generic [ref=e195]:
+                    - radiogroup "Options" [ref=e196]:
+                      - radio "Node.js 20" [ref=e197]:
+                        - generic [ref=e198]:
+                          - generic [ref=e200]: Node.js 20
+                          - generic [ref=e202]: JavaScript/TypeScript runtime
+                          - generic [ref=e204]: Recommended
+                      - radio "Python 3.12" [ref=e205]:
+                        - generic [ref=e206]:
+                          - generic [ref=e208]: Python 3.12
+                          - generic [ref=e210]: Great for APIs and data services
+                      - radio ".NET 8" [ref=e211]:
+                        - generic [ref=e212]:
+                          - generic [ref=e214]: .NET 8
+                          - generic [ref=e216]: Enterprise-grade C# runtime
+                    - button "Continue →" [ref=e217]:
+                      - generic [ref=e218]: Continue →
+            - button "Code Preview" [ref=e219] [cursor=pointer]:
+              - generic [ref=e220]: Code Preview
+              - generic [ref=e221]: CodeBlock components
+              - generic [ref=e225]:
+                - generic [ref=e226]: Generated Files
+                - group [ref=e227]:
+                  - generic [ref=e228]:
+                    - generic [ref=e229]:
+                      - generic [ref=e230]: Dockerfile
+                      - generic [ref=e231]: dockerfile
+                    - button "Copy code to clipboard" [ref=e232]:
+                      - img [ref=e234]
+                      - text: Copy
+                  - 'region "Code block: dockerfile — Dockerfile" [ref=e236]':
+                    - code [ref=e237]:
+                      - text: FROM node:20-slim AS builder WORKDIR /app COPY package*.json ./ RUN
+                      - generic [ref=e238]: npm ci --production=false
+                      - text: COPY . . RUN npm run build FROM nginx:alpine COPY --from=builder /app/dist /usr/share/nginx/html COPY nginx.conf /etc/nginx/nginx.conf EXPOSE 80 HEALTHCHECK
+                      - generic [ref=e239]: CMD wget -q --spider http://localhost/health || exit 1
+                      - text: USER nginx
+                - group [ref=e240]:
+                  - generic [ref=e241]:
+                    - generic [ref=e242]:
+                      - generic [ref=e243]: k8s/deployment.yaml
+                      - generic [ref=e244]: yaml
+                    - button "Copy code to clipboard" [ref=e245]:
+                      - img [ref=e247]
+                      - text: Copy
+                  - 'region "Code block: yaml — k8s/deployment.yaml" [ref=e249]':
+                    - code [ref=e250]: "apiVersion: apps/v1 kind: Deployment metadata: name: my-web-app labels: app: my-web-app spec: replicas: 2 selector: matchLabels: app: my-web-app template: spec: containers: - name: app image: myacr.azurecr.io/my-web-app:latest ports: - containerPort: 80 resources: requests: cpu: 100m memory: 128Mi limits: cpu: 500m memory: 256Mi"
+            - button "File Generation" [ref=e251] [cursor=pointer]:
+              - generic [ref=e252]: File Generation
+              - generic [ref=e253]: File cards list
+              - generic [ref=e257]:
+                - generic [ref=e258]: Generated Files
+                - generic [ref=e259]:
+                  - group [ref=e260]:
+                    - generic [ref=e261]:
+                      - generic [ref=e262]: Dockerfile
+                      - generic [ref=e263]: "Multi-stage build: Node.js builder → Nginx runtime. Optimized layers, non-root user, health check endpoint."
+                  - group [ref=e264]:
+                    - generic [ref=e265]:
+                      - generic [ref=e266]: deployment.yaml
+                      - generic [ref=e267]: Kubernetes Deployment + Service + Ingress. 2 replicas, resource limits, readiness/liveness probes, auto-scaling to 10 pods.
+                  - group [ref=e268]:
+                    - generic [ref=e269]:
+                      - generic [ref=e270]: .github/workflows/deploy.yml
+                      - generic [ref=e271]: "GitHub Actions pipeline: build → test → push to ACR → deploy to AKS. Staging + production environments with approval gates."
+                  - group [ref=e272]:
+                    - generic [ref=e273]:
+                      - generic [ref=e274]: infra/main.bicep
+                      - generic [ref=e275]: "Azure Infrastructure as Code: AKS Automatic cluster, ACR, Cosmos DB, Key Vault, and Application Gateway — all in one template."
+                  - group [ref=e276]:
+                    - generic [ref=e277]:
+                      - generic [ref=e278]: .env.template
+                      - generic [ref=e279]: Environment variable template with all required secrets documented. Never commit actual values — those go in Key Vault.
+            - button "Review" [ref=e280] [cursor=pointer]:
+              - generic [ref=e281]: Review
+              - generic [ref=e282]: Deploy config form
+              - group [ref=e287]:
+                - generic [ref=e288]:
+                  - generic [ref=e289]: Deployment Configuration
+                  - separator [ref=e290]
+                  - generic [ref=e291]:
+                    - generic [ref=e292]: Region
+                    - generic [ref=e293]:
+                      - generic [ref=e294]:
+                        - checkbox "East US" [ref=e295]
+                        - generic [ref=e296]: East US
+                      - generic [ref=e297]:
+                        - checkbox "West US 3" [ref=e298]
+                        - generic [ref=e299]: West US 3
+                      - generic [ref=e300]:
+                        - checkbox "West Europe" [ref=e301]
+                        - generic [ref=e302]: West Europe
+                      - generic [ref=e303]:
+                        - checkbox "Southeast Asia" [ref=e304]
+                        - generic [ref=e305]: Southeast Asia
+                  - generic [ref=e307]:
+                    - generic [ref=e308]: App Name
+                    - textbox "App Name" [ref=e310]: my-awesome-app
+                  - generic [ref=e311]:
+                    - button "Deploy to AKS" [ref=e312]:
+                      - generic [ref=e313]: Deploy to AKS
+                    - button "Go back" [ref=e314]:
+                      - generic [ref=e315]: Go back
+            - button "Deploy Success" [ref=e316] [cursor=pointer]:
+              - generic [ref=e317]: Deploy Success
+              - generic [ref=e318]: ProgressSteps + endpoints
+              - generic [ref=e322]:
+                - list "Progress steps" [ref=e323]:
+                  - listitem [ref=e324]:
+                    - 'img "Step 1: Complete" [ref=e325]': ✓
+                    - generic [ref=e326]: Build
+                  - listitem [ref=e327]:
+                    - 'img "Step 2: Complete" [ref=e328]': ✓
+                    - generic [ref=e329]: Push to ACR
+                  - listitem [ref=e330]:
+                    - 'img "Step 3: Complete" [ref=e331]': ✓
+                    - generic [ref=e332]: Deploy to AKS
+                  - listitem [ref=e333]:
+                    - 'img "Step 4: Complete" [ref=e334]': ✓
+                    - generic [ref=e335]: Health Check
+                - group [ref=e336]:
+                  - generic [ref=e337]:
+                    - generic [ref=e338]: Deployment Successful
+                    - separator [ref=e339]
+                    - list [ref=e340]:
+                      - generic [ref=e341]:
+                        - strong [ref=e342]: "App URL:"
+                        - link "https://my-awesome-app.aksauto.io" [ref=e343]:
+                          - /url: https://my-awesome-app.aksauto.io
+                          - text: https://my-awesome-app.aksauto.io
+                          - img [ref=e344]
+                      - generic [ref=e346]:
+                        - strong [ref=e347]: "API Endpoint:"
+                        - link "https://api.my-awesome-app.aksauto.io" [ref=e348]:
+                          - /url: https://api.my-awesome-app.aksauto.io
+                          - text: https://api.my-awesome-app.aksauto.io
+                          - img [ref=e349]
+                      - generic [ref=e351]:
+                        - strong [ref=e352]: "GitHub Repo:"
+                        - text: github.com/you/my-awesome-app
+                - group [ref=e353]:
+                  - generic [ref=e354]:
+                    - generic [ref=e355]: Next Steps
+                    - list [ref=e356]:
+                      - generic [ref=e357]: Open in GitHub Codespaces to start coding
+                      - generic [ref=e358]: Push a commit to trigger your CI/CD pipeline
+                      - generic [ref=e359]: Add a custom domain in the Azure Portal
+                    - button "Open in Codespaces" [ref=e360]:
+                      - generic [ref=e361]: Open in Codespaces
+            - button "Basic Data Binding" [ref=e362] [cursor=pointer]:
+              - generic [ref=e363]: Basic Data Binding
+              - generic [ref=e364]: Text components bound to data paths
+              - generic [ref=e368]:
+                - generic [ref=e369]: Data Binding Demo
+                - generic [ref=e370]: My Web App
+                - generic [ref=e371]: East US 2
+            - button "Data-Bound Form" [ref=e372] [cursor=pointer]:
+              - generic [ref=e373]: Data-Bound Form
+              - generic [ref=e374]: Form fields with path bindings
+              - generic [ref=e378]:
+                - generic [ref=e379]: Data-Bound Form
+                - group [ref=e380]:
+                  - generic [ref=e381]: Configuration
+                  - generic [ref=e382]:
+                    - generic [ref=e384]:
+                      - generic [ref=e385]: App Name
+                      - textbox "App Name" [ref=e387]: web-api
+                    - generic [ref=e389]:
+                      - generic [ref=e390]: Region
+                      - textbox "Region" [ref=e392]: westus2
+                    - generic [ref=e393]:
+                      - generic [ref=e394]:
+                        - generic [ref=e395]: Replicas
+                        - generic [ref=e396]: "3"
+                      - slider "Replicas" [ref=e398]: "3"
+                - group [ref=e399]:
+                  - generic [ref=e400]: Summary
+                  - generic [ref=e401]:
+                    - generic [ref=e402]: web-api
+                    - generic [ref=e403]: westus2
+                    - generic [ref=e404]: "3"
+            - button "Data Update Sequence" [ref=e405] [cursor=pointer]:
+              - generic [ref=e406]: Data Update Sequence
+              - generic [ref=e407]: Progressive data model updates
+              - generic [ref=e411]:
+                - generic [ref=e412]: Progressive Updates
+                - group [ref=e413]:
+                  - generic [ref=e414]: Deployment Status
+                  - generic [ref=e415]:
+                    - generic [ref=e416]: Deploying
+                    - generic [ref=e417]: 80%
+            - button "JSON Pointer Live Binding" [ref=e418] [cursor=pointer]:
+              - generic [ref=e419]: JSON Pointer Live Binding
+              - generic [ref=e420]: TextField ↔ Text via /data/* JSON Pointer paths (B-22 verification)
+              - generic [ref=e424]:
+                - generic [ref=e425]: JSON Pointer Live Binding
+                - generic [ref=e426]: Type in the fields below — the mirror section updates immediately via JSON Pointer reactive binding.
+                - group [ref=e427]:
+                  - generic [ref=e428]: Inputs (bound to /data/*)
+                  - generic [ref=e429]:
+                    - generic [ref=e431]:
+                      - generic [ref=e432]: App Name → /data/name
+                      - textbox "App Name → /data/name" [ref=e434]: my-aks-app
+                    - generic [ref=e436]:
+                      - generic [ref=e437]: Selected Resource → /data/selectedResource
+                      - textbox "Selected Resource → /data/selectedResource" [ref=e439]: aks-cluster-prod
+                - group [ref=e440]:
+                  - generic [ref=e441]: Live Mirror (reads same /data/* paths)
+                  - generic [ref=e442]:
+                    - generic [ref=e443]: my-aks-app
+                    - generic [ref=e444]: aks-cluster-prod
+            - button "Button Events" [ref=e445] [cursor=pointer]:
+              - generic [ref=e446]: Button Events
+              - generic [ref=e447]: Actions with event context data
+              - generic [ref=e451]:
+                - generic [ref=e452]: Button Events
+                - generic [ref=e453]:
+                  - button "Deploy" [ref=e454]
+                  - button "Configure" [ref=e455]
+                  - button "Cancel" [ref=e456]
+            - button "Form Submit Action" [ref=e457] [cursor=pointer]:
+              - generic [ref=e458]: Form Submit Action
+              - generic [ref=e459]: Submit with context path bindings
+              - generic [ref=e463]:
+                - generic [ref=e464]: Contact Form
+                - group [ref=e465]:
+                  - generic [ref=e466]: Send a message
+                  - generic [ref=e467]:
+                    - generic [ref=e469]:
+                      - generic [ref=e470]: Name
+                      - textbox "Name" [ref=e472]: John Doe
+                    - generic [ref=e474]:
+                      - generic [ref=e475]: Email
+                      - textbox "Email" [ref=e477]: john@example.com
+                    - generic [ref=e479]:
+                      - generic [ref=e480]: Message
+                      - textbox "Message" [ref=e482]: I need help with AKS deployment
+                    - button "Submit" [ref=e483]
+            - button "Function Call Action" [ref=e484] [cursor=pointer]:
+              - generic [ref=e485]: Function Call Action
+              - generic [ref=e486]: Button with functionCall action
+              - generic [ref=e490]:
+                - generic [ref=e491]: Function Call Action
+                - group [ref=e492]:
+                  - generic [ref=e493]: Date Formatter
+                  - generic [ref=e494]:
+                    - generic [ref=e495]: This button triggers a functionCall action (not executed in playground)
+                    - button "Format Date" [ref=e496]
+            - button "Multi-Surface" [ref=e497] [cursor=pointer]:
+              - generic [ref=e498]: Multi-Surface
+              - generic [ref=e499]: Three parallel surfaces
+              - generic [ref=e500]:
+                - group [ref=e503]:
+                  - generic [ref=e504]: Surface A
+                  - generic [ref=e505]: This is the first surface
+                - group [ref=e508]:
+                  - generic [ref=e509]: Surface B
+                  - generic [ref=e510]:
+                    - generic [ref=e512]:
+                      - generic [ref=e513]: Field 1
+                      - textbox "Field 1" [ref=e515]
+                    - generic [ref=e517]:
+                      - generic [ref=e518]: Field 2
+                      - textbox "Field 2" [ref=e520]
+                - group [ref=e523]:
+                  - generic [ref=e524]: Surface C
+                  - generic [ref=e525]: "Status: All systems operational"
+            - button "Surface Update" [ref=e526] [cursor=pointer]:
+              - generic [ref=e527]: Surface Update
+              - generic [ref=e528]: Replace components on existing surface
+              - generic [ref=e532]:
+                - generic [ref=e533]: Deployment Complete
+                - group [ref=e534]:
+                  - generic [ref=e535]: Status
+                  - generic [ref=e536]:
+                    - generic [ref=e537]: All services running
+                    - link "https://my-app.azurewebsites.net" [ref=e539]:
+                      - /url: https://my-app.azurewebsites.net
+                      - text: https://my-app.azurewebsites.net
+                      - img [ref=e540]
+            - button "Delete Surface" [ref=e542] [cursor=pointer]:
+              - generic [ref=e543]: Delete Surface
+              - generic [ref=e544]: Create and delete surfaces
+              - group [ref=e548]:
+                - generic [ref=e549]: Surface B (remains)
+                - generic [ref=e550]: This surface stays visible
+            - button "Nested Data Scopes" [ref=e551] [cursor=pointer]:
+              - generic [ref=e552]: Nested Data Scopes
+              - generic [ref=e553]: Components with nested path bindings
+              - generic [ref=e557]:
+                - generic [ref=e558]: Service Status
+                - group [ref=e559]:
+                  - generic [ref=e560]: Service 0
+                  - generic [ref=e561]:
+                    - generic [ref=e562]: Web API
+                    - generic [ref=e563]: Running
+                    - generic [ref=e564]: "8080"
+                - group [ref=e565]:
+                  - generic [ref=e566]: Service 1
+                  - generic [ref=e567]:
+                    - generic [ref=e568]: Worker
+                    - generic [ref=e569]: Stopped
+                    - generic [ref=e570]: "8081"
+            - button "Conditional Content" [ref=e571] [cursor=pointer]:
+              - generic [ref=e572]: Conditional Content
+              - generic [ref=e573]: Feature flags with data binding
+              - generic [ref=e577]:
+                - generic [ref=e578]: Feature Flags
+                - group [ref=e579]:
+                  - generic [ref=e580]: Feature Status
+                  - generic [ref=e582]: Auto-scaling
+            - button "Complex Dashboard" [ref=e583] [cursor=pointer]:
+              - generic [ref=e584]: Complex Dashboard
+              - generic [ref=e585]: Multi-tab dashboard with data binding
+              - generic [ref=e589]:
+                - generic [ref=e590]: Deployment Dashboard
+                - group [ref=e591]:
+                  - generic [ref=e592]: production-cluster
+                  - generic:
+                    - tablist

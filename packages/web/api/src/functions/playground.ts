@@ -12,7 +12,7 @@
 import { app } from "@azure/functions";
 import type { HttpRequest, HttpResponseInit, InvocationContext } from "@azure/functions";
 import { randomUUID } from "node:crypto";
-import { chatCompletion, getChatDeploymentName } from "../lib/openai-client.js";
+import { resolveProvider } from "../lib/openai-client.js";
 import { chatCompletionWithAutoContinue } from "../lib/auto-continue.js";
 import { checkContentSafety } from "../lib/content-safety.js";
 import { checkRateLimit, rateLimitResponse } from "../lib/rate-limiter.js";
@@ -24,6 +24,7 @@ import type { ChatMessage } from "../lib/openai-client.js";
 interface PlaygroundRequest {
   sessionId?: string;
   message: string;
+  configId?: string;
 }
 
 interface PlaygroundResponse {
@@ -176,13 +177,19 @@ app.http("playground", {
     }
 
     try {
-      const body = (await request.json()) as PlaygroundRequest;
+       const body = (await request.json()) as PlaygroundRequest;
 
-      if (!body.message?.trim()) {
-        return { status: 400, jsonBody: { error: "message is required" } };
-      }
+       if (!body.message?.trim()) {
+         return { status: 400, jsonBody: { error: "message is required" } };
+       }
 
-      // Content safety pre-flight
+       // Resolve provider if configId provided
+       const provider = resolveProvider(body.configId);
+       if (!provider) {
+         return { status: 503, jsonBody: { error: "No LLM configured. Provide a configId or set server environment variables." } };
+       }
+
+       // Content safety pre-flight
       const safetyResult = await checkContentSafety(body.message);
       if (!safetyResult.safe) {
         return { status: 400, jsonBody: { error: safetyResult.error } };
@@ -215,7 +222,7 @@ app.http("playground", {
         responseFormat: { type: "json_object" },
         temperature: 1,
         maxTokens: 4096,
-      });
+      }, {}, provider);
 
       // Parse the LLM's JSON envelope
       let message = result.content;

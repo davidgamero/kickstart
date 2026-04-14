@@ -16,6 +16,7 @@ import { AzureResourcePicker } from './components/AzureResourcePicker';
 import { AzureResourceForm } from './components/AzureResourceForm';
 import { AzureAction } from './components/AzureAction';
 import { ArchitectureDiagram } from './components/ArchitectureDiagram';
+import { LLMConfigCard } from './components/LLMConfigCard';
 import { FileEditor } from './components/FileEditor';
 import { CostEstimate } from './components/CostEstimate';
 import { DeploymentProgress } from './components/DeploymentProgress';
@@ -38,6 +39,7 @@ const kickstartComponents: ReactComponentImplementation[] = [
   AzureResourcePicker,
   AzureResourceForm,
   AzureAction,
+  LLMConfigCard,
   ArchitectureDiagram,
   FileEditor,
   CostEstimate,

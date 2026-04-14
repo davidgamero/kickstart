@@ -15,6 +15,7 @@ import { useStreaming } from './hooks/useStreaming';
 import { useMockStreaming } from './hooks/useMockStreaming';
 import { useAPIConnectorRegistry } from './contexts/APIConnectorContext';
 import { useTheme } from './contexts/ThemeContext';
+import { useLLMConfig } from './contexts/LLMConfigContext';
 import { useVirtualFS } from './contexts/VirtualFSContext';
 import { healthCheck } from './services/api-client';
 import { isMockMode, isPlaygroundMode } from './services/mock-streaming';
@@ -31,6 +32,7 @@ function msgId(role: string) {
 
 export function App() {
   const { resolvedTheme } = useTheme();
+  const { configId } = useLLMConfig();
   const fluentTheme = resolvedTheme === 'dark' ? webDarkTheme : webLightTheme;
 
   const [mode, setMode] = useState<AppMode>(playgroundEnabled ? 'chat' : 'landing');
@@ -222,9 +224,9 @@ export function App() {
           setMessages(prev => [...prev, errorMsg]);
           sessions.addMessage(sessionId!, errorMsg);
         },
-      });
+      }, configId);
     }
-  }, [sessions, streaming, mockStreaming, a2ui, isApiAvailable, resetConsecutiveCount, progressiveQueue]);
+  }, [sessions, streaming, mockStreaming, a2ui, isApiAvailable, resetConsecutiveCount, progressiveQueue, configId]);
 
   const handleStartChat = useCallback((prompt: string) => {
     a2ui.reset();

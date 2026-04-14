@@ -1,0 +1,98 @@
+- generic [ref=e1]:
+  - generic [ref=e5]:
+    - banner [ref=e6]:
+      - link [ref=e87] [cursor=pointer]:
+        - /url: "#/"
+        - generic [ref=e8]: Kickstart your app ideas on Azure
+      - generic [ref=e9]:
+        - button [ref=e88] [cursor=pointer]:
+          - img [ref=e11]
+        - button [ref=e89] [cursor=pointer]:
+          - img [ref=e14]
+        - button [ref=e90] [cursor=pointer]:
+          - generic [ref=e17]: "?"
+          - generic [ref=e18]: Sign in
+    - main [ref=e20]:
+      - generic [ref=e22]:
+        - generic [ref=e23]:
+          - heading [level=1] [ref=e91]: What would you like to build?
+          - generic [ref=e25]:
+            - generic:
+              - img
+            - generic: Pet adoption matcher powered by AI
+            - textbox [ref=e92]
+            - button [ref=e93] [cursor=pointer]:
+              - img [ref=e28]
+            - button [ref=e94] [cursor=pointer]
+        - generic [ref=e31]:
+          - generic [ref=e32]:
+            - img [ref=e34]
+            - generic [ref=e36]: Web App or API
+            - paragraph [ref=e37]: Ship a web frontend, REST API, or microservice. Bring your code or start fresh — you'll get a working app, CI/CD pipeline, and a production URL.
+            - button [ref=e95] [cursor=pointer]: Get started →
+          - generic [ref=e39]:
+            - img [ref=e41]
+            - generic [ref=e43]: AI Agent
+            - paragraph [ref=e44]: Deploy an AI agent that calls tools, retrieves knowledge, and reasons over data. Self-host open-source models or connect to Azure OpenAI — with built-in scaling and low cost.
+            - button [ref=e96] [cursor=pointer]: Get started →
+        - generic [ref=e46]:
+          - generic [ref=e47]: or start with a framework
+          - generic [ref=e48]:
+            - button [ref=e97] [cursor=pointer]: Next.js
+            - button [ref=e98] [cursor=pointer]: Python FastAPI
+            - button [ref=e99] [cursor=pointer]: Express.js
+            - button [ref=e100] [cursor=pointer]: .NET
+            - button [ref=e101] [cursor=pointer]: Go
+            - button [ref=e102] [cursor=pointer]: Spring Boot
+            - button [ref=e103] [cursor=pointer]: Django
+            - button [ref=e104] [cursor=pointer]: Rust
+            - button [ref=e105] [cursor=pointer]: LangChain Agent
+            - button [ref=e106] [cursor=pointer]: RAG App
+        - generic [ref=e59]:
+          - generic [ref=e60]: Or use your IDE
+          - generic [ref=e61]:
+            - link [ref=e107] [cursor=pointer]:
+              - /url: vscode:mcp/install?%7B%22name%22%3A%22kickstart%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40kickstart%2Fmcp-server%22%5D%7D
+              - img [ref=e64]
+              - generic [ref=e69]: VS Code
+            - link [ref=e108] [cursor=pointer]:
+              - /url: vscode-insiders:mcp/install?%7B%22name%22%3A%22kickstart%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40kickstart%2Fmcp-server%22%5D%7D
+              - img [ref=e72]
+              - generic [ref=e77]: VS Code Insiders
+        - generic [ref=e78]:
+          - generic [ref=e79]:
+            - generic [ref=e80]: Powered by
+            - generic [ref=e81]: Azure Kubernetes Service (AKS) Automatic
+          - generic [ref=e82]: Kickstart uses AI. Check for mistakes.
+          - generic [ref=e83]:
+            - generic [ref=e84]: Kickstart Preview v0.1.0 · dev
+            - link [ref=e109] [cursor=pointer]:
+              - /url: "?playground"
+              - text: (Playground)
+  - dialog "LLM Settings" [ref=e111]:
+    - generic [ref=e113]:
+      - heading "LLM Settings" [level=2] [ref=e114]
+      - group [ref=e116]:
+        - generic [ref=e117]:
+          - generic [ref=e119]: LLM Provider
+          - generic [ref=e121]: Connect your Azure AI credentials
+        - generic [ref=e122]:
+          - generic [ref=e123]:
+            - generic [ref=e124]: Provider
+            - generic [ref=e125]:
+              - button "Azure OpenAI" [active] [ref=e126]
+              - button "Azure AI Foundry" [ref=e127]
+              - button "AI Foundry Serverless" [ref=e128]
+          - generic [ref=e129]:
+            - generic [ref=e130]: Endpoint URL
+            - textbox "https://your-resource.openai.azure.com" [ref=e131]
+          - generic [ref=e132]:
+            - generic [ref=e133]: API Key
+            - textbox "Enter your API key" [ref=e134]
+          - generic [ref=e135]:
+            - generic [ref=e136]: Chat Deployment / Model
+            - textbox "e.g. gpt-4o" [ref=e137]
+          - generic [ref=e138]:
+            - generic [ref=e139]: Codex Deployment (optional)
+            - textbox "e.g. gpt-5.3-codex" [ref=e140]
+        - button "Connect" [disabled] [ref=e142]

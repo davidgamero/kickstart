@@ -64,3 +64,34 @@ export async function converse(req: ConversationRequest): Promise<ConversationRe
 
   return res.json();
 }
+
+// ── LLM Config ────────────────────────────────────────────────────────────
+
+export interface LLMConfigRequest {
+  endpoint: string;
+  apiKey: string;
+  chatDeployment?: string;
+  codexDeployment?: string;
+  model?: string;
+}
+
+export interface LLMConfigResponse {
+  configId: string;
+  provider: string;
+  model: string;
+}
+
+export async function createLLMConfig(req: LLMConfigRequest): Promise<LLMConfigResponse> {
+  const res = await apiFetch('/api/llm-config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error((body as any).error || `API error: ${res.status}`);
+  }
+
+  return res.json();
+}

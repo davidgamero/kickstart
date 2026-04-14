@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Sparkle24Regular } from '@fluentui/react-icons';
 import type { Session } from '../types';
 import { apiFetch } from '../services/api-client';
+import { isMsalConfigured } from '../auth/msal-config';
+import { isGitHubOAuthConfigured } from '../auth/github-device-flow';
 
 const INSPIRATIONS = [
   "Movie night pick that settles disputes",
@@ -318,6 +320,29 @@ export function Landing({ onStartChat, recentSessions, onResumeSession, onDelete
             <a className="landing-footer-link" href="?playground">Playground</a>
           </div>
         </footer>
+
+        {/* Debug Info — local/dev only */}
+        {(window.location.hostname === 'localhost' || (window as any).__BUILD_SHA__ === 'dev') && (
+          <details className="landing-debug" style={{
+            margin: '24px auto 0', maxWidth: 600, fontSize: 12, color: '#888',
+            fontFamily: 'monospace', lineHeight: 1.7,
+          }}>
+            <summary style={{ cursor: 'pointer', userSelect: 'none', marginBottom: 8 }}>
+              🛠 Debug Info
+            </summary>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <tbody>
+                <tr><td style={{ padding: '2px 8px', color: '#666' }}>VITE_AZURE_CLIENT_ID</td><td>{isMsalConfigured() ? `✓ ${import.meta.env.VITE_AZURE_CLIENT_ID?.slice(0,8)}…` : '✗ not set'}</td></tr>
+                <tr><td style={{ padding: '2px 8px', color: '#666' }}>VITE_AZURE_TENANT_ID</td><td>{import.meta.env.VITE_AZURE_TENANT_ID ? `✓ ${import.meta.env.VITE_AZURE_TENANT_ID.slice(0,8)}…` : '✗ not set (multi-tenant)'}</td></tr>
+                <tr><td style={{ padding: '2px 8px', color: '#666' }}>VITE_GITHUB_CLIENT_ID</td><td>{isGitHubOAuthConfigured() ? `✓ ${import.meta.env.VITE_GITHUB_CLIENT_ID?.slice(0,8)}…` : '✗ not set'}</td></tr>
+                <tr><td style={{ padding: '2px 8px', color: '#666' }}>MSAL Authority</td><td>{import.meta.env.VITE_AZURE_TENANT_ID ? `https://login.microsoftonline.com/${import.meta.env.VITE_AZURE_TENANT_ID}` : 'https://login.microsoftonline.com/common'}</td></tr>
+                <tr><td style={{ padding: '2px 8px', color: '#666' }}>Redirect URI</td><td>{`${window.location.origin}/redirect.html`}</td></tr>
+                <tr><td style={{ padding: '2px 8px', color: '#666' }}>Azure Auth</td><td>{isMsalConfigured() ? '✓ MSAL configured' : '✗ Stub mode (no real Azure calls)'}</td></tr>
+                <tr><td style={{ padding: '2px 8px', color: '#666' }}>GitHub Auth</td><td>{isGitHubOAuthConfigured() ? '✓ Device flow configured' : '✗ Stub mode (no real GitHub calls)'}</td></tr>
+              </tbody>
+            </table>
+          </details>
+        )}
 
         {/* Recent Sessions */}
         {recentSessions.length > 0 && (

@@ -130,7 +130,7 @@ export const githubKit: IntegrationKit = {
     [Phase.Handoff]: [
       'Walk the user through getting their generated files into GitHub:\n' +
       '  1. Ask: new repo or push to existing? Use ChoicePicker.\n' +
-      '  2. Show AuthCard for GitHub sign-in if needed.\n' +
+      '  2. Show GitHubLoginCard for GitHub sign-in if needed.\n' +
       '  3. Verify OIDC federation is set up — ask the user to confirm that AZURE_CLIENT_ID, AZURE_TENANT_ID, and ' +
       'AZURE_SUBSCRIPTION_ID are configured as repository secrets. If not, walk the user through the setup.\n' +
       '  4. After push: "Your workflow will deploy automatically on every push to {branch}."\n' +

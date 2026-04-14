@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useCallback} from 'react';
 import {createReactComponent} from '../../vendor/a2ui/react/adapter';
 import {ChoicePickerApi} from '../../vendor/a2ui/web_core/basic_catalog/index';
 import {
@@ -36,23 +36,41 @@ const useStyles = makeStyles({
   },
 });
 
-export const ChoicePicker = createReactComponent(ChoicePickerApi, ({props}) => {
+export const ChoicePicker = createReactComponent(ChoicePickerApi, ({props, context}) => {
   const [filter, setFilter] = useState('');
+  const [localValues, setLocalValues] = useState<string[]>(() =>
+    Array.isArray(props.value) ? props.value : []
+  );
   const classes = useStyles();
 
-  const values = Array.isArray(props.value) ? props.value : [];
+  const boundValues = Array.isArray(props.value) ? props.value : [];
+  const values = localValues.length > 0 ? localValues : boundValues;
   const isMutuallyExclusive = props.variant === 'mutuallyExclusive';
 
-  const onToggle = (val: string) => {
+  const onToggle = useCallback((val: string) => {
+    let newValues: string[];
     if (isMutuallyExclusive) {
-      props.setValue([val]);
+      newValues = [val];
     } else {
-      const newValues = values.includes(val)
+      newValues = values.includes(val)
         ? values.filter((v: string) => v !== val)
         : [...values, val];
-      props.setValue(newValues);
     }
-  };
+
+    setLocalValues(newValues);
+
+    if (props.setValue) {
+      try { props.setValue(newValues); } catch { /* no-op */ }
+    }
+
+    if (typeof (props as any).action === 'function') {
+      (props as any).action();
+    } else {
+      context.dispatchAction({
+        event: { name: 'choice-picker:change', data: { values: newValues } },
+      });
+    }
+  }, [values, isMutuallyExclusive, props, context]);
 
   const options = (props.options || []).filter(
     (opt: _Option) =>
@@ -93,7 +111,7 @@ export const ChoicePicker = createReactComponent(ChoicePickerApi, ({props}) => {
       ) : isMutuallyExclusive ? (
         <FluentRadioGroup
           value={values[0] || ''}
-          onChange={(_e, data) => props.setValue([data.value])}
+          onChange={(_e, data) => onToggle(data.value)}
         >
           {options.map((opt: _Option, i: number) => (
             <Radio key={i} value={opt.value} label={opt.label} />

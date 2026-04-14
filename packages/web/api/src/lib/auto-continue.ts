@@ -8,7 +8,7 @@
  * Works with both plain chat completions and JSON-mode completions.
  */
 
-import type { ChatMessage, ChatCompletionResult, ChatCompletionOptions } from "./openai-client.js";
+import type { ChatMessage, ChatCompletionResult, ChatCompletionOptions, LLMProvider } from "./openai-client.js";
 import { chatCompletion } from "./openai-client.js";
 
 /** Options for the auto-continue wrapper. */
@@ -36,6 +36,7 @@ export async function chatCompletionWithAutoContinue(
   messages: ChatMessage[],
   options: ChatCompletionOptions = {},
   continueOptions: AutoContinueOptions = {},
+  provider?: LLMProvider,
 ): Promise<ChatCompletionResult & { continuations: number }> {
   const maxRounds = continueOptions.maxContinuations ?? DEFAULT_MAX_CONTINUATIONS;
   const prompt = continueOptions.continuationPrompt ?? DEFAULT_CONTINUATION_PROMPT;
@@ -46,7 +47,7 @@ export async function chatCompletionWithAutoContinue(
   let continuations = 0;
 
   for (let round = 0; round < maxRounds; round++) {
-    lastResult = await chatCompletion(workingMessages, options);
+    lastResult = await chatCompletion(workingMessages, options, provider);
     accumulated += lastResult.content;
 
     if (lastResult.finishReason !== "length") {

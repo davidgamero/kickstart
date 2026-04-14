@@ -117,6 +117,7 @@ export { processResponse } from "./services/index.js";
 export type {
   ProcessedResponse,
   A2UIMessage,
+  A2UIv09Message,
   A2UIMessageType,
   Action,
 } from "./services/index.js";
