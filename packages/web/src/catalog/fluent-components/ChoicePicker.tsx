@@ -4,13 +4,13 @@ import {ChoicePickerApi} from '../../vendor/a2ui/web_core/basic_catalog/index';
 import {
   RadioGroup as FluentRadioGroup,
   Radio,
-  Checkbox,
   ToggleButton,
   Input,
   Label,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import {Checkmark20Filled} from '@fluentui/react-icons';
 
 type _Option = any;
 
@@ -33,6 +33,11 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalXS,
+  },
+  optionButton: {
+    justifyContent: 'flex-start',
+    width: '100%',
+    fontWeight: tokens.fontWeightRegular,
   },
 });
 
@@ -63,11 +68,18 @@ export const ChoicePicker = createReactComponent(ChoicePickerApi, ({props, conte
       try { props.setValue(newValues); } catch { /* no-op */ }
     }
 
+    const selectedLabels = (props.options || [])
+      .filter((opt: _Option) => newValues.includes(opt.value))
+      .map((opt: _Option) => opt.label);
+
     if (typeof (props as any).action === 'function') {
       (props as any).action();
     } else {
       context.dispatchAction({
-        event: { name: 'choice-picker:change', data: { values: newValues } },
+        event: {
+          name: 'choice-picker:change',
+          context: { selected: selectedLabels.join(', '), values: newValues },
+        },
       });
     }
   }, [values, isMutuallyExclusive, props, context]);
@@ -119,14 +131,22 @@ export const ChoicePicker = createReactComponent(ChoicePickerApi, ({props, conte
         </FluentRadioGroup>
       ) : (
         <div className={classes.listContainer}>
-          {options.map((opt: _Option, i: number) => (
-            <Checkbox
-              key={i}
-              checked={values.includes(opt.value)}
-              label={opt.label}
-              onChange={() => onToggle(opt.value)}
-            />
-          ))}
+          {options.map((opt: _Option, i: number) => {
+            const isSelected = values.includes(opt.value);
+            return (
+              <ToggleButton
+                key={i}
+                checked={isSelected}
+                onClick={() => onToggle(opt.value)}
+                className={classes.optionButton}
+                icon={isSelected ? <Checkmark20Filled /> : undefined}
+                size="medium"
+                appearance={isSelected ? 'primary' : 'secondary'}
+              >
+                {opt.label}
+              </ToggleButton>
+            );
+          })}
         </div>
       )}
     </div>
