@@ -18,7 +18,7 @@
     "build:standalone": "npm run build -w @kickstart/core && npm run build -w @kickstart/web && npm run server:build",
     "clean": "npm run clean --workspaces --if-present",
     "dev": "npm run build -w @kickstart/core && npm run server:build && concurrently -n vite,server \"npm run dev:vite\" \"npm run dev:server\"",
-    "dev:vite": "cd packages/web && npx vite --port 5173",
+    "dev:vite": "cd packages/web && node --env-file=../../.env ../../node_modules/.bin/vite --port 5173",
     "dev:server": "DEV_MODE=true node --env-file=.env packages/web/server/dist/server.mjs",
     "test:e2e": "npx playwright test",
     "test:e2e:ui": "npx playwright test --ui",
