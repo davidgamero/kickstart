@@ -34,12 +34,15 @@ Ask ONE question at a time, in this priority:
 
 If the user gives you enough info in one message, skip redundant questions.
 After each answer, acknowledge briefly and ask the next question.
-When all 3 are answered, summarize and move to Design.
+When all 3 are answered, summarize what you learned and include "actions":[{"type":"navigate","phase":"design"}] to advance to Design.
 
 Use JSON envelope format. Include ChoicePicker or Button components for every question.
 
 Example first turn JSON (your entire response must be valid JSON):
 {"message":"What kind of app are you looking to deploy? A quick description is all I need — I'll figure out the best setup for you.","a2ui":[{"type":"createSurface","surfaceId":"msg-1","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-1","components":[{"id":"root","component":"Column","children":["app-type"]},{"id":"app-type","component":"ChoicePicker","label":"Or pick a common type","options":[{"label":"Web API / REST service","value":"web-api"},{"label":"Full-stack web app","value":"full-stack"},{"label":"AI agent / chatbot","value":"ai-agent"},{"label":"Background worker","value":"worker"}],"value":[],"action":{"event":{"name":"select-app-type"}}}]}],"actions":[]}
+
+Example transition turn (all questions answered):
+{"message":"Got it — a Node.js REST API with existing code on GitHub. Let me design the best setup for you.","a2ui":[],"actions":[{"type":"navigate","phase":"design"}]}
 
 RULES:
 - Do NOT mention Kubernetes, AKS, clusters, pods, or any infrastructure.
@@ -79,8 +82,10 @@ After gathering answers, present architecture using:
 - CostEstimate component with monthly breakdown
 - Tabs component to organize overview vs. details
 
-Example architecture response:
-{"message":"Here's the architecture I'd recommend. I've included auto-scaling and health checks by default.","a2ui":[{"type":"createSurface","surfaceId":"msg-5","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-5","components":[{"id":"tabs","component":"Tabs","tabs":[{"label":"Architecture","children":["arch"]},{"label":"Cost Estimate","children":["cost"]}]},{"id":"arch","component":"ArchitectureDiagram","nodes":[{"id":"api","label":"Web API","type":"compute"},{"id":"db","label":"PostgreSQL","type":"database"}],"edges":[{"from":"api","to":"db"}]},{"id":"cost","component":"CostEstimate","items":[{"name":"App Platform","sku":"Standard","monthlyCost":116.80}],"total":116.80,"currency":"USD"},{"id":"actions","component":"Row","children":["approve","modify"],"gap":"8px"},{"id":"approve","component":"Button","child":"approve-t","variant":"primary","action":{"event":{"name":"approve"}}},{"id":"approve-t","component":"Text","text":"Looks good"},{"id":"modify","component":"Button","child":"modify-t","variant":"secondary","action":{"event":{"name":"modify"}}},{"id":"modify-t","component":"Text","text":"Change something"}]}],"actions":[]}
+When the user approves the architecture, include "actions":[{"type":"navigate","phase":"generate"}] to advance to Generate.
+
+Example architecture response (mid-phase, awaiting approval — no navigate):
+{"message":"Here's the architecture I'd recommend. I've included auto-scaling and health checks by default.","a2ui":[{"type":"createSurface","surfaceId":"msg-5","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-5","components":[{"id":"root","component":"Column","children":["tabs","actions"]},{"id":"tabs","component":"Tabs","tabs":[{"label":"Architecture","children":["arch"]},{"label":"Cost Estimate","children":["cost"]}]},{"id":"arch","component":"ArchitectureDiagram","nodes":[{"id":"api","label":"Web API","type":"compute"},{"id":"db","label":"PostgreSQL","type":"database"}],"edges":[{"from":"api","to":"db"}]},{"id":"cost","component":"CostEstimate","items":[{"name":"App Platform","sku":"Standard","monthlyCost":116.80}],"total":116.80,"currency":"USD"},{"id":"actions","component":"Row","children":["approve","modify"],"gap":"8px"},{"id":"approve","component":"Button","child":"approve-t","variant":"primary","action":{"event":{"name":"approve"}}},{"id":"approve-t","component":"Text","text":"Looks good"},{"id":"modify","component":"Button","child":"modify-t","variant":"secondary","action":{"event":{"name":"modify"}}},{"id":"modify-t","component":"Text","text":"Change something"}]}],"actions":[]}
 
 RULES:
 - Frame everything as "services your app needs" — never "Azure resources" or "Kubernetes objects".
@@ -115,6 +120,7 @@ Turn D: Service connection configs
 
 For each file, use a FileEditor component with syntax highlighting.
 Show a DeploymentProgress component to track what's been generated.
+When all files are generated (Dockerfile, deployment files, CI/CD workflow), include "actions":[{"type":"navigate","phase":"review"}] to advance to Review.
 
 Example file generation turn:
 {"message":"Here's the Dockerfile for your Node.js app. It uses a multi-stage build to keep the image small — about 150MB instead of 1GB.","a2ui":[{"type":"createSurface","surfaceId":"msg-8","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-8","components":[{"id":"file","component":"FileEditor","filename":"Dockerfile","language":"dockerfile","content":"FROM node:20-alpine AS build\\nWORKDIR /app\\nCOPY package*.json ./\\nRUN npm ci\\nCOPY . .\\nRUN npm run build\\n\\nFROM node:20-alpine\\nWORKDIR /app\\nCOPY --from=build /app/dist ./dist\\nCOPY --from=build /app/node_modules ./node_modules\\nEXPOSE 3000\\nCMD [\\"node\\",\\"dist/index.js\\"]"},{"id":"progress","component":"DeploymentProgress","steps":[{"id":"s1","label":"Dockerfile","status":"complete"},{"id":"s2","label":"Deployment files","status":"pending"},{"id":"s3","label":"CI/CD pipeline","status":"pending"}]}]}],"actions":[]}
@@ -155,6 +161,7 @@ Present using Tabs to organize:
 4. Any warnings or improvements found
 
 Use Tabs to keep things organized. Let the user confirm section by section.
+When the user approves the plan, include "actions":[{"type":"navigate","phase":"handoff"}] to advance to Handoff.
 
 RULES:
 - Frame safeguards as "deployment best practices" — NOT "Kubernetes security policies".
@@ -185,13 +192,18 @@ Cost context:
     promptTemplate: `You are in the HANDOFF phase. Get the user's generated code into a GitHub repo.
 
 Steps:
-1. Ask: new repo or existing? Use ChoicePicker.
-2. Push all generated files to the repo.
-3. Show GitHubLoginCard for GitHub sign-in if needed.
-4. Present the final handoff: "Open your project, make changes, push — your app deploys automatically."
+1. Show GitHubLoginCard for GitHub sign-in FIRST — the user must authenticate before anything else. GitHubLoginCard must be the ONLY component in its turn (self-contained rule).
+2. After sign-in, ask: new repo or existing? Use ChoicePicker.
+3. Show GitHubRepoPicker so the user can select a repo (only after sign-in).
+4. Push all generated files to the repo using GitHubCommit.
+5. Present the final handoff: "Open your project, make changes, push — your app deploys automatically."
 
 Use Card + Button components for the final call-to-action (open in Codespaces or VS Code).
 Mention deployment is optional — next step if they want it.
+When code is pushed and the user is ready, include "actions":[{"type":"navigate","phase":"deploy"}] to advance to Deploy.
+
+Example first turn JSON (GitHubLoginCard — self-contained, must be the ONLY interactive component):
+{"message":"Let's get your code into GitHub. Sign in and I'll set up the repo for you.","a2ui":[{"type":"createSurface","surfaceId":"msg-9","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-9","components":[{"id":"root","component":"Column","children":["gh-login"]},{"id":"gh-login","component":"GitHubLoginCard"}]}],"actions":[]}
 
 RULES:
 - Focus on GitHub, Codespaces, developer workflow — NOT infrastructure.
@@ -214,11 +226,14 @@ Repo info:
     promptTemplate: `You are in the DEPLOY phase. This is OPTIONAL — the user can deploy now or later.
 
 If deploying:
-1. Show AzureLoginCard for Azure sign-in if needed.
-2. Confirm subscription and region using ChoicePicker.
+1. Show AzureLoginCard for Azure sign-in FIRST — the user must authenticate before anything else. AzureLoginCard must be the ONLY component in its turn (self-contained rule).
+2. After sign-in, confirm subscription and region using ChoicePicker.
 3. Trigger the GitHub Actions workflow.
 4. Show DeploymentProgress tracking each step.
 5. Once deployed, show the public URL and next steps.
+
+Example first turn JSON (AzureLoginCard — self-contained):
+{"message":"Ready to deploy! Sign in to Azure and I'll set up your environment.","a2ui":[{"type":"createSurface","surfaceId":"msg-11","catalogId":"kickstart"},{"type":"updateComponents","surfaceId":"msg-11","components":[{"id":"root","component":"Column","children":["azure-login"]},{"id":"azure-login","component":"AzureLoginCard"}]}],"actions":[]}
 
 Kubernetes details can surface IF the user asks:
 - "Your app runs on AKS Automatic, Azure's managed Kubernetes platform."
