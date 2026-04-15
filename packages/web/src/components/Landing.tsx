@@ -321,6 +321,28 @@ export function Landing({ onStartChat, recentSessions, onResumeSession, onDelete
           </div>
         </footer>
 
+        {/* Connection Status */}
+        <div className="landing-connections" style={{
+          display: 'flex', justifyContent: 'center', gap: 16,
+          margin: '20px auto 0', maxWidth: 600, fontSize: 13,
+          fontFamily: 'var(--font-family-base, system-ui)', lineHeight: 1,
+        }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: isMsalConfigured() ? '#0ea00e' : '#888' }}>
+            <span style={{
+              width: 8, height: 8, borderRadius: '50%', display: 'inline-block',
+              backgroundColor: isMsalConfigured() ? '#0ea00e' : '#666',
+            }} />
+            Azure {isMsalConfigured() ? 'ready' : 'not configured'}
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: isGitHubOAuthConfigured() ? '#0ea00e' : '#888' }}>
+            <span style={{
+              width: 8, height: 8, borderRadius: '50%', display: 'inline-block',
+              backgroundColor: isGitHubOAuthConfigured() ? '#0ea00e' : '#666',
+            }} />
+            GitHub {isGitHubOAuthConfigured() ? 'ready' : 'not configured'}
+          </span>
+        </div>
+
         {/* Debug Info — local/dev only */}
         {(window.location.hostname === 'localhost' || (window as any).__BUILD_SHA__ === 'dev') && (
           <details className="landing-debug" style={{

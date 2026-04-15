@@ -39,6 +39,8 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isApiAvailable, setIsApiAvailable] = useState<boolean | null>(mockEnabled ? true : null);
   const [selectedFile, setSelectedFile] = useState<string | undefined>();
+  const [currentPhase, setCurrentPhase] = useState<string>('discover');
+  const currentPhaseRef = useRef(currentPhase);
 
   const connectorRegistry = useAPIConnectorRegistry();
 
@@ -78,6 +80,8 @@ export function App() {
 
   // Surface IDs revealed progressively via the queue
   const streamingSurfaceIdsRef = useRef<string[]>([]);
+
+  useEffect(() => { currentPhaseRef.current = currentPhase; }, [currentPhase]);
 
   // Check API availability on mount (skip in mock mode — already true)
   useEffect(() => {
@@ -132,6 +136,7 @@ export function App() {
 
     // Reset streaming surface IDs for the new turn
     streamingSurfaceIdsRef.current = [];
+    let pendingNav: string | null = null;
     progressiveQueue.reset();
 
     // Use mock streaming when ?mock is active, real streaming otherwise
@@ -145,7 +150,9 @@ export function App() {
             progressiveQueue.enqueue(newIds);
           }
         },
-        onPhase: () => {},
+        onPhase: (phase) => {
+          if (phase !== currentPhaseRef.current) pendingNav = phase;
+        },
         onComplete: (fullText, model) => {
           progressiveQueue.flush();
           const collectedIds = streamingSurfaceIdsRef.current;
@@ -162,6 +169,13 @@ export function App() {
           };
           setMessages(prev => [...prev, assistantMsg]);
           sessions.addMessage(sessionId!, assistantMsg);
+
+          if (pendingNav) {
+            setCurrentPhase(pendingNav);
+            const nextPhase = pendingNav;
+            pendingNav = null;
+            setTimeout(() => handleSendMessage(`Continue — we're now in the ${nextPhase} phase.`, true), 300);
+          }
         },
         onError: (error) => {
           streamingSurfaceIdsRef.current = [];
@@ -190,9 +204,10 @@ export function App() {
             progressiveQueue.enqueue(newIds);
           }
         },
-        onPhase: () => {},
+        onPhase: (phase) => {
+          if (phase !== currentPhaseRef.current) pendingNav = phase;
+        },
         onComplete: (fullText, model, receivedSessionId) => {
-          // Store the backend session ID on first response
           if (receivedSessionId && !activeSession?.backendSessionId) {
             sessions.updateSession(sessionId!, { backendSessionId: receivedSessionId });
           }
@@ -211,6 +226,13 @@ export function App() {
           };
           setMessages(prev => [...prev, assistantMsg]);
           sessions.addMessage(sessionId!, assistantMsg);
+
+          if (pendingNav) {
+            setCurrentPhase(pendingNav);
+            const nextPhase = pendingNav;
+            pendingNav = null;
+            setTimeout(() => handleSendMessage(`Continue — we're now in the ${nextPhase} phase.`, true), 300);
+          }
         },
         onError: (error) => {
           streamingSurfaceIdsRef.current = [];
@@ -234,6 +256,7 @@ export function App() {
     void vfs.clear();
     setSelectedFile(undefined);
     setMessages([]);
+    setCurrentPhase('discover');
     setMode('chat');
     document.body.classList.remove('on-landing');
 
@@ -269,6 +292,7 @@ export function App() {
     void vfs.clear();
     setSelectedFile(undefined);
     setMessages([]);
+    setCurrentPhase('discover');
     setMode('landing');
     document.body.classList.add('on-landing');
     sessions.setActiveSessionId(null);
@@ -352,6 +376,7 @@ export function App() {
             streamingSurfaceIds={progressiveQueue.visibleIds}
             onSend={handleSendMessage}
             getSurface={a2ui.getSurface}
+            currentPhase={currentPhase}
           />
         )}
       </Layout>
