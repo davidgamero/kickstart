@@ -203,6 +203,22 @@ export const AzureLoginCard = createReactComponent(AzureLoginCardApi, ({ props }
     );
   }
 
+  const azureConfigured = isMsalConfigured();
+
+  if (!connector || !azureConfigured) {
+    return (
+      <Card className={classes.root}>
+        <CardHeader
+          header={<Body1Strong>Azure</Body1Strong>}
+          description={<Caption1>Azure sign-in is not available</Caption1>}
+        />
+        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
+          Azure integration has not been configured for this environment.
+        </Caption1>
+      </Card>
+    );
+  }
+
   return (
     <Card className={classes.root}>
       <CardHeader
@@ -224,16 +240,6 @@ export const AzureLoginCard = createReactComponent(AzureLoginCardApi, ({ props }
           {loading ? 'Signing in…' : 'Sign in to Azure'}
         </Button>
       </div>
-      {!connector && (
-        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
-          Running in offline mode — sign-in will use stub data
-        </Caption1>
-      )}
-      {connector && !isMsalConfigured() && (
-        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
-          Set VITE_AZURE_CLIENT_ID to enable Azure sign-in
-        </Caption1>
-      )}
     </Card>
   );
 });

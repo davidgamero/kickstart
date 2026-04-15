@@ -281,7 +281,23 @@ export const GitHubLoginCard = createReactComponent(GitHubLoginCardApi, ({ props
     );
   }
 
+  const githubConfigured = isGitHubOAuthConfigured();
+
   // Idle / sign-in state
+  if (!connector || !githubConfigured) {
+    return (
+      <Card className={classes.root}>
+        <CardHeader
+          header={<Body1Strong>GitHub</Body1Strong>}
+          description={<Caption1>GitHub sign-in is not available</Caption1>}
+        />
+        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
+          GitHub integration has not been configured for this environment.
+        </Caption1>
+      </Card>
+    );
+  }
+
   return (
     <Card className={classes.root}>
       <CardHeader
@@ -303,16 +319,6 @@ export const GitHubLoginCard = createReactComponent(GitHubLoginCardApi, ({ props
           Sign in with GitHub
         </Button>
       </div>
-      {!connector && (
-        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
-          Running in offline mode — sign-in will use stub data
-        </Caption1>
-      )}
-      {connector && !isGitHubOAuthConfigured() && (
-        <Caption1 style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalXS }}>
-          Set VITE_GITHUB_CLIENT_ID to enable GitHub sign-in
-        </Caption1>
-      )}
     </Card>
   );
 });

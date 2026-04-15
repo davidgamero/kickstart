@@ -226,6 +226,16 @@ export const GitHubRepoPicker = createReactComponent(GitHubRepoPickerApi, ({ pro
     if (props.onSelect) (props.onSelect as () => void)();
   };
 
+  if (!isAuthenticated) {
+    return (
+      <div className={classes.root}>
+        <Caption1 style={{ color: tokens.colorNeutralForeground3, textAlign: 'center', display: 'block', padding: tokens.spacingVerticalL }}>
+          GitHub sign-in required to browse repositories.
+        </Caption1>
+      </div>
+    );
+  }
+
   return (
     <div className={classes.root}>
       {rateLimitWarning && (
@@ -327,12 +337,6 @@ export const GitHubRepoPicker = createReactComponent(GitHubRepoPickerApi, ({ pro
             </div>
           )}
         </>
-      )}
-
-      {!isAuthenticated && (
-        <Caption1 style={{ color: tokens.colorNeutralForeground3, textAlign: 'center', display: 'block', marginTop: tokens.spacingVerticalS }}>
-          Sign in to GitHub to see your repositories
-        </Caption1>
       )}
     </div>
   );

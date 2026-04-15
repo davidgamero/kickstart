@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import React, { createContext, useContext, useMemo, type ReactNode } from 'react';
 import {
   APIConnectorRegistry,
   AzureARMConnector,
@@ -50,19 +50,6 @@ export function APIConnectorProvider({
     r.register(new PricingConnector());
     return r;
   }, [externalRegistry]);
-
-  // Pre-authenticate connectors that need it on mount.
-  // Failures are swallowed here — each connector logs its own warning.
-  useEffect(() => {
-    for (const name of registry.names()) {
-      const connector = registry.get(name);
-      if (connector && !connector.isAuthenticated()) {
-        connector.authenticate().catch(() => {
-          // Intentionally silent — stub connectors warn inside authenticate()
-        });
-      }
-    }
-  }, [registry]);
 
   const value = useMemo<APIConnectorContextValue>(
     () => ({
