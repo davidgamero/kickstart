@@ -21,8 +21,12 @@ import {
   getPhaseDefinition,
   getPhaseOrder,
   processResponse,
+  transition,
+  buildSystemPrompt,
+  resolveSkills,
+  defaultKitRegistry,
 } from "@kickstart/core";
-import type { Phase, PhaseItem } from "@kickstart/core";
+import type { Phase, PhaseItem, ConversationState, Action } from "@kickstart/core";
 import type { A2UIMessage } from "@kickstart/core";
 import { getSession, addMessage } from "../lib/session-store.js";
 import { chatCompletion, resolveProvider } from "../lib/openai-client.js";
@@ -113,6 +117,35 @@ function actionToMessage(action: A2UIAction): string {
 }
 
 // ---------------------------------------------------------------------------
+// Phase advancement
+// ---------------------------------------------------------------------------
+
+const VALID_PHASES = new Set<string>(getPhaseOrder());
+
+function advanceToPhase(state: ConversationState, target: Phase): ConversationState {
+  const order = getPhaseOrder();
+  const targetIdx = order.indexOf(target);
+  const currentIdx = order.indexOf(state.currentPhase);
+  if (targetIdx <= currentIdx) return state;
+
+  let next = state;
+  while (order.indexOf(next.currentPhase) < targetIdx && !next.isComplete) {
+    next = transition(next, { type: "ADVANCE" });
+  }
+  return next;
+}
+
+function extractNavigateAction(actions: Action[]): Phase | undefined {
+  for (const action of actions) {
+    if (action.type === "navigate" && typeof action.phase === "string") {
+      const candidate = (action.phase as string).toLowerCase();
+      if (VALID_PHASES.has(candidate)) return candidate as Phase;
+    }
+  }
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
 // LLM call helper — shared by reply + navigate
 // ---------------------------------------------------------------------------
 
@@ -128,9 +161,19 @@ async function callLLM(
   const session = getSession(sessionId);
   if (!session) throw new Error("Session disappeared during LLM call");
 
-  const messages = session.state.messages.map((m) => ({
+  // Rebuild system prompt for the current phase (session stores the
+  // original Discover prompt — we need the phase-accurate one).
+  const currentPhase = engineState.currentPhase as Phase;
+  const resolvedSkills = resolveSkills(currentPhase, defaultKitRegistry.getAll());
+  const freshSystemPrompt = buildSystemPrompt({
+    phase: currentPhase,
+    appDefinition: session.state.appDefinition,
+    kitPrompts: resolvedSkills.prompts,
+  });
+
+  const messages = session.state.messages.map((m, idx) => ({
     role: m.role as "system" | "user" | "assistant",
-    content: m.content,
+    content: idx === 0 && m.role === "system" ? freshSystemPrompt : m.content,
   }));
 
   // Build phase indicator A2UI message
@@ -161,6 +204,14 @@ async function callLLM(
 
   const processed = processResponse(result.content);
   addMessage(sessionId, "assistant", processed.message);
+
+  // Advance phase if LLM emitted a navigate action
+  const llmNav = extractNavigateAction(processed.actions);
+  if (llmNav && llmNav !== engineState.currentPhase) {
+    const advanced = advanceToPhase(engineState as ConversationState, llmNav);
+    Object.assign(engineState, advanced);
+    context.log(`[action] LLM navigate action → phase ${engineState.currentPhase}`);
+  }
 
   context.log(`[action] LLM response for session ${sessionId}, phase=${engineState.currentPhase}`);
 
@@ -249,8 +300,16 @@ app.http("action", {
       }
 
       if (category === "navigate") {
-        // Build a navigation-framed message so the LLM understands intent
         const targetPhase = stripPrefix(body.action.name);
+
+        // Advance engine state so the LLM gets the correct phase prompt
+        if (VALID_PHASES.has(targetPhase)) {
+          const advanced = advanceToPhase(engineState, targetPhase as Phase);
+          Object.assign(engineState, advanced);
+          session.state.currentPhase = engineState.currentPhase;
+          context.log(`[action] Phase advanced to ${engineState.currentPhase}`);
+        }
+
         const baseMessage = actionToMessage(body.action);
         const navMessage = `${baseMessage} — User is requesting to navigate to the "${targetPhase}" phase. Please acknowledge and guide them accordingly.`;
 

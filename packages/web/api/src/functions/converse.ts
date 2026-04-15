@@ -13,14 +13,16 @@ import type { HttpRequest, HttpResponseInit, InvocationContext } from "@azure/fu
 import {
   Phase,
   getPhaseDefinition,
+  getPhaseOrder,
   processResponse,
   defaultRegistry,
   buildSystemPrompt,
   resolveSkills,
   defaultKitRegistry,
   InMemoryArtifactStore,
+  transition,
 } from "@kickstart/core";
-import type { ToolContext } from "@kickstart/core";
+import type { ToolContext, ConversationState, Action } from "@kickstart/core";
 import { getSession, createSession, addMessage } from "../lib/session-store.js";
 import { chatCompletion, chatCompletionWithTools, resolveProvider } from "../lib/openai-client.js";
 import { checkContentSafety } from "../lib/content-safety.js";
@@ -33,6 +35,7 @@ interface ConverseRequest {
   sessionId?: string;
   message: string;
   configId?: string;
+  targetPhase?: string;
 }
 
 interface ConverseResponse {
@@ -42,6 +45,64 @@ interface ConverseResponse {
   model?: string;
   a2ui?: object[];
 }
+
+// ---------------------------------------------------------------------------
+// Phase transition detection
+// ---------------------------------------------------------------------------
+
+const VALID_PHASES = new Set<string>(getPhaseOrder());
+
+/**
+ * Detect a navigation intent in the user message.
+ * The client sends synthesised prompts like:
+ *   "User is ready to move to design. Continue the conversation."
+ * We also accept an explicit `targetPhase` field in the request body.
+ */
+function detectTargetPhase(message: string, explicit?: string): Phase | undefined {
+  if (explicit && VALID_PHASES.has(explicit)) return explicit as Phase;
+
+  const match = message.match(/move to (\w+)/i);
+  if (match) {
+    const candidate = match[1].toLowerCase();
+    if (VALID_PHASES.has(candidate)) return candidate as Phase;
+  }
+  return undefined;
+}
+
+/**
+ * Advance engine state to the target phase.
+ * Uses sequential ADVANCE transitions so phaseStatus stays consistent.
+ * Returns the (possibly mutated) engine state — callers must persist it.
+ */
+function advanceToPhase(state: ConversationState, target: Phase): ConversationState {
+  const order = getPhaseOrder();
+  const targetIdx = order.indexOf(target);
+  const currentIdx = order.indexOf(state.currentPhase);
+
+  if (targetIdx <= currentIdx) return state; // Already at or past target
+
+  let next = state;
+  while (order.indexOf(next.currentPhase) < targetIdx && !next.isComplete) {
+    next = transition(next, { type: "ADVANCE" });
+  }
+  return next;
+}
+
+/**
+ * Extract a navigate target from the LLM's actions array.
+ * Returns the first valid navigate action's phase, or undefined.
+ */
+function extractNavigateAction(actions: Action[]): Phase | undefined {
+  for (const action of actions) {
+    if (action.type === "navigate" && typeof action.phase === "string") {
+      const candidate = (action.phase as string).toLowerCase();
+      if (VALID_PHASES.has(candidate)) return candidate as Phase;
+    }
+  }
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
 
 app.http("converse", {
   methods: ["POST"],
@@ -89,9 +150,16 @@ app.http("converse", {
       // Add user message to history
       addMessage(state.sessionId, "user", body.message);
 
-      // Resolve kit skills for the current phase and build a fresh system prompt.
-      // This ensures the LLM always has the correct phase-specific capabilities
-      // injected, even as the conversation advances through phases.
+      // Detect phase navigation intent and advance engine state before
+      // building the system prompt so the LLM gets the correct phase context.
+      const targetPhase = detectTargetPhase(body.message, body.targetPhase);
+      if (targetPhase && targetPhase !== engineState.currentPhase) {
+        const advanced = advanceToPhase(engineState, targetPhase);
+        Object.assign(engineState, advanced);
+        session.state.currentPhase = engineState.currentPhase;
+        context.log(`[converse] Phase advanced to ${engineState.currentPhase}`);
+      }
+
       const currentPhase = engineState.currentPhase as Phase;
       const resolvedSkills = resolveSkills(currentPhase, defaultKitRegistry.getAll());
       const freshSystemPrompt = buildSystemPrompt({
@@ -160,6 +228,15 @@ app.http("converse", {
       // Parse the JSON envelope
       const processed = processResponse(finalContent);
 
+      // Check LLM response for navigate actions and advance phase for next turn
+      const llmNavigate = extractNavigateAction(processed.actions);
+      if (llmNavigate && llmNavigate !== engineState.currentPhase) {
+        const advanced = advanceToPhase(engineState, llmNavigate);
+        Object.assign(engineState, advanced);
+        session.state.currentPhase = engineState.currentPhase;
+        context.log(`[converse] LLM navigate action → phase ${engineState.currentPhase}`);
+      }
+
       addMessage(state.sessionId, "assistant", processed.message);
 
       const responseBody: ConverseResponse = {
@@ -227,6 +304,17 @@ function handleStreaming(
 
             const processed = processResponse(fullContent);
             addMessage(sessionId, "assistant", processed.message);
+
+            // Advance phase if LLM emitted a navigate action
+            const llmNav = extractNavigateAction(processed.actions);
+            if (llmNav && llmNav !== engineState.currentPhase) {
+              const advanced = advanceToPhase(
+                engineState as ConversationState,
+                llmNav,
+              );
+              Object.assign(engineState, advanced);
+              context.log(`[converse/stream] LLM navigate action → phase ${engineState.currentPhase}`);
+            }
 
             controller.enqueue(
               encoder.encode(
